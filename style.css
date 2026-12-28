@@ -1,0 +1,12 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: #000; color: #fff; overflow: hidden;
+  font-family: -apple-system, system-ui, sans-serif;
+  user-select: none; -webkit-user-select: none; }
+.clock { position: fixed; inset: 0; display: grid; place-items: center; }
+.face { position: relative; text-shadow: 0 3px 12px rgba(0,0,0,.8); white-space: nowrap; }
+#time { display: block; font-size: min(19vw, 40vh); font-weight: 600;
+  line-height: 1.1; font-variant-numeric: tabular-nums; }
+/* 日期掛在時間左上方，不影響時間置中 */
+#date { position: absolute; bottom: 100%; left: 0; font-size: min(4.8vw, 10vh); font-weight: 500; }
+#status { position: fixed; left: 0; right: 0; text-align: center; font-size: 14px; color: #aaa;
+  bottom: calc(env(safe-area-inset-bottom) + 16px); }
