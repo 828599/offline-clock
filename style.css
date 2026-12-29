@@ -10,7 +10,7 @@ html, body { background: #000; color: #fff; overflow: hidden;
 #date { position: absolute; bottom: 100%; left: 0; font-size: min(4.8vw, 10vh); font-weight: 500; }
 #status { position: fixed; left: 0; right: 0; text-align: center; font-size: 14px; color: #aaa;
   top: calc(env(safe-area-inset-top) + 16px); }
-#controls { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 16px);
+#controls { position: fixed; left: calc(env(safe-area-inset-left) + 16px); right: calc(env(safe-area-inset-right) + 16px); bottom: calc(env(safe-area-inset-bottom) + 16px);
   display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
   opacity: 1; transition: opacity .6s ease; }
 #controls.is-hidden { opacity: 0; pointer-events: none; }

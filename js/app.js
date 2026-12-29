@@ -24,8 +24,11 @@ setupFullscreen($('fullscreen'), $('note'));
 
 awake();
 document.addEventListener('click', awake);
-document.addEventListener('visibilitychange', () => {
+const resume = () => {
   if (document.visibilityState === 'visible') { tick(); awake(); }
-});
+};
+document.addEventListener('visibilitychange', resume);
+addEventListener('pageshow', resume);
+setInterval(awake, 30000);   // 長時間執行時定期確認長亮
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');

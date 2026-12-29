@@ -10,6 +10,8 @@ function release(el) {
 
 export function setupBackground({ layer, input, pick, clear, sound, say }) {
   let latest = 0;   // 只套用最後一次的選擇
+  let retries = 3;          // 播放錯誤時最多重新載入 3 次
+  let unsaved = false;      // 未儲存成功時，不從儲存空間重新載入
   const current = () => layer.querySelector('video:not(.loading)');
   // 有影片而且靜音時，才顯示聲音按鈕
   const sync = () => { const v = current(); sound.hidden = !v || !v.muted; };
@@ -38,7 +40,12 @@ export function setupBackground({ layer, input, pick, clear, sound, say }) {
         play();
         resolve(true);
       }, { once: true });
-      el.addEventListener('error', () => { release(el); resolve(false); }, { once: true });
+      el.addEventListener('error', () => {
+        const wasShown = el.className !== 'loading';
+        release(el);
+        resolve(false);
+        if (wasShown && retries-- > 0) restore();
+      }, { once: true });
       el.src = el.dataset.url = URL.createObjectURL(file);
       layer.append(el);
     });
@@ -67,6 +74,8 @@ export function setupBackground({ layer, input, pick, clear, sound, say }) {
     const file = input.files[0];
     input.value = '';   // 讓同一個檔案可以再選一次
     if (!file) return;
+    retries = 3;
+    unsaved = false;
     say('載入中…');
     if (!await show(file)) return say('無法讀取這個檔案');
     try {
@@ -74,6 +83,7 @@ export function setupBackground({ layer, input, pick, clear, sound, say }) {
       navigator.storage?.persist?.();
       say('');
     } catch {
+      unsaved = true;
       say('背景已套用，但無法儲存，下次開啟不會恢復');
     }
   });
@@ -90,9 +100,25 @@ export function setupBackground({ layer, input, pick, clear, sound, say }) {
   addEventListener('pointerdown', play);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) play(); });
 
-  loadFile()
-    .then(async (file) => {
-      if (file && latest === 0 && !await show(file)) say('無法恢復上次的背景');
-    })
-    .catch(() => say('無法讀取已儲存的背景'));
+  // 從儲存空間重新載入背景
+  function restore() {
+    if (unsaved) return;
+    const id = latest;
+    loadFile()
+      .then(async (file) => {
+        if (file && id === latest && !await show(file)) say('無法恢復上次的背景');
+      })
+      .catch(() => say('無法讀取已儲存的背景'));
+  }
+
+  // 每 10 秒檢查影片：暫停就播放，播放中但畫面停住就重新載入
+  let lastTime = -1;
+  setInterval(() => {
+    const v = current();
+    if (document.hidden || !v || v.paused) { lastTime = -1; return play(); }
+    if (v.currentTime === lastTime && retries-- > 0) restore();
+    lastTime = v.currentTime;
+  }, 10000);
+
+  restore();
 }
