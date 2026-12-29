@@ -19,7 +19,7 @@ const say = (text) => {
   $('note').hidden = !text;
   if (text) showControls();
 };
-setupBackground({ layer: $('background'), input: $('file'), pick: $('pick'), clear: $('clear'), say });
+setupBackground({ layer: $('background'), input: $('file'), pick: $('pick'), clear: $('clear'), sound: $('sound'), say });
 setupFullscreen($('fullscreen'), $('note'));
 
 awake();

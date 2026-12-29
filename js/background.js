@@ -8,9 +8,17 @@ function release(el) {
   el.remove();
 }
 
-export function setupBackground({ layer, input, pick, clear, say }) {
+export function setupBackground({ layer, input, pick, clear, sound, say }) {
   let latest = 0;   // 只套用最後一次的選擇
-  const play = () => layer.querySelectorAll('video').forEach((v) => v.play().catch(() => {}));
+  const current = () => layer.querySelector('video:not(.loading)');
+  // 有影片而且靜音時，才顯示聲音按鈕
+  const sync = () => { const v = current(); sound.hidden = !v || !v.muted; };
+  const play = () => layer.querySelectorAll('video').forEach((v) => v.play().catch((e) => {
+    if (e.name !== 'NotAllowedError' || v.muted) return;
+    v.muted = true;   // 系統不允許有聲播放時，退回靜音
+    v.play().catch(() => {});
+    sync();
+  }));
 
   function show(file) {
     const id = ++latest;
@@ -26,6 +34,7 @@ export function setupBackground({ layer, input, pick, clear, say }) {
         [...layer.children].filter((c) => c !== el).forEach(release);
         el.className = '';
         clear.hidden = false;
+        sync();
         play();
         resolve(true);
       }, { once: true });
@@ -36,6 +45,23 @@ export function setupBackground({ layer, input, pick, clear, say }) {
   }
 
   pick.addEventListener('click', () => input.click());
+
+  sound.addEventListener('click', async () => {
+    const v = current();
+    if (!v) return;
+    // 支援的系統上，指定為媒體播放
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
+    v.muted = false;   // 必須在點擊事件內直接執行
+    try {
+      await v.play();
+      say('');
+    } catch {
+      v.muted = true;
+      play();
+      say('無法開啟聲音，請再試一次');
+    }
+    sync();
+  });
 
   input.addEventListener('change', async () => {
     const file = input.files[0];
@@ -56,6 +82,7 @@ export function setupBackground({ layer, input, pick, clear, say }) {
     latest++;
     [...layer.children].forEach(release);
     clear.hidden = true;
+    sync();
     try { await deleteFile(); say(''); } catch { say('無法刪除已儲存的背景'); }
   });
 

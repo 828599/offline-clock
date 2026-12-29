@@ -1,5 +1,5 @@
 // 離線快取：先用本機版本，有網路時在背景更新
-const CACHE = 'offline-clock-v3';
+const CACHE = 'offline-clock-v4';
 const FILES = ['./', './index.html', './style.css', './manifest.webmanifest',
   './js/app.js', './js/clock.js', './js/wakeLock.js', './js/controls.js',
   './js/fullscreen.js', './js/background.js', './js/storage.js', './icons/icon.png'];
