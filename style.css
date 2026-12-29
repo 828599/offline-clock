@@ -17,3 +17,6 @@ html, body { background: #000; color: #fff; overflow: hidden;
 #controls button { min-height: 44px; padding: 0 20px; font: inherit; color: #fff;
   background: rgba(40,40,40,.65); border: 0; border-radius: 12px; touch-action: manipulation; }
 #note { flex-basis: 100%; text-align: center; font-size: 14px; color: #ccc; text-shadow: 0 1px 4px #000; }
+#background { position: fixed; inset: 0; }
+#background > * { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#background > .loading { opacity: 0; }

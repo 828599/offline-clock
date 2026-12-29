@@ -2,6 +2,7 @@ import { startClock } from './clock.js';
 import { keepAwake } from './wakeLock.js';
 import { autoHide } from './controls.js';
 import { setupFullscreen } from './fullscreen.js';
+import { setupBackground } from './background.js';
 
 const $ = (id) => document.getElementById(id);
 const tick = startClock($('time'), $('date'));
@@ -12,7 +13,13 @@ const showStatus = (awake) => {
 };
 const awake = () => keepAwake(showStatus);
 
-autoHide($('controls'));
+const showControls = autoHide($('controls'));
+const say = (text) => {
+  $('note').textContent = text;
+  $('note').hidden = !text;
+  if (text) showControls();
+};
+setupBackground({ layer: $('background'), input: $('file'), pick: $('pick'), clear: $('clear'), say });
 setupFullscreen($('fullscreen'), $('note'));
 
 awake();

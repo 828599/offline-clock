@@ -28,4 +28,5 @@ export function autoHide(bar) {
   }, true);
 
   show();
+  return show;
 }
